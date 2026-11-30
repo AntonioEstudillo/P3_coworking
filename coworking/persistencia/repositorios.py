@@ -193,15 +193,21 @@ class RepositorioEspacio(Repositorio[Espacio]):
                 por la fábrica.
         """
         """Reconstrucción polimórfica por la columna ``tipo``."""
-        # TODO E13: implementar `RepositorioEspacio._mapear`
-        return Espacio(
-            prefijo=fila["tipo"],
-            nombre=fila["nombre"],
-            precio_base=fila["precio_base"],
-            valor=fila["valor"],
-            clave=fila["clave"]
-        )
+        # TODO E13: implementar `RepositorioEspacio._mapear`}
 
+        tipo = fila["tipo"]
+        nombre = fila["nombre"]
+        precio_base = fila["precio_base"]
+        valor = fila["atributo"]
+        clave = fila["clave"]
+
+        return Espacio.crear(
+            tipo,
+            nombre,
+            precio_base,
+            valor,
+            clave
+        )
 
 class RepositorioSocio(Repositorio[Socio]):
     """Persistencia de socios."""
@@ -274,7 +280,8 @@ class RepositorioSocio(Repositorio[Socio]):
         """
         # TODO E13: implementar `RepositorioSocio.obtener`
         fila = self._con.execute(
-            "SELECT clave FROM socios WHERE clave = ?",
+                "SELECT clave, nombre, correo, nivel "
+                    "FROM socios WHERE clave = ?",
             (clave,)
         ).fetchone()
         if fila is None:
@@ -333,11 +340,12 @@ class RepositorioSocio(Repositorio[Socio]):
                 corresponde a un nivel reconocido.
         """
         # TODO E13: implementar `RepositorioSocio._mapear`
+
         return Socio(
             nombre=fila["nombre"],
             correo=fila["correo"],
             nivel=Nivel.desde_nombre(fila["nivel"]),
-            clave=fila["clave"],
+            clave=fila["clave"]
         )
 
 
@@ -441,7 +449,7 @@ class RepositorioReservacion(Repositorio[Reservacion]):
         """
         # TODO E13: implementar `RepositorioReservacion.obtener`
         fila = self._con.execute(
-            "SELECT clave FROM reservaciones WHERE reservacion = ?",
+            "SELECT * FROM reservaciones WHERE clave = ?",
             (clave,)
         ).fetchone()
 
@@ -472,7 +480,7 @@ class RepositorioReservacion(Repositorio[Reservacion]):
         """
         # TODO E13: implementar `RepositorioReservacion.todos`
         filas = self._con.execute(
-            "SELECT clave FROM reservaciones ORDER BY clave",
+            "SELECT * FROM reservaciones ORDER BY clave",
         ).fetchall()
 
         return [self._mapear(fila) for fila in filas]
@@ -505,14 +513,18 @@ class RepositorioReservacion(Repositorio[Reservacion]):
         """
         """Reconstruye la transacción, su socio y sus líneas."""
         # TODO E13: implementar `RepositorioReservacion._mapear`
-        socio = self._repo_espacios.obtener(fila["socio"])
+        clave_socio = fila["socio"]
+
+        socio = self._repo_socios.obtener(clave_socio)
 
         if socio is None:
-            raise ValueError(f"No se encuentra el socio {fila['socio']} ")
+            raise ValueError(
+                f"No se encuentra el socio {clave_socio}"
+            )
 
         reservacion = Reservacion(
             socio=socio,
-            fecha = date.fromtimestamp(fila["fecha"]),
+            fecha = date.fromisoformat(fila["fecha"]),
             clave = fila["clave"],
             estado = fila["estado"],
             alertada= bool(fila["alertada"]),

@@ -33,8 +33,8 @@ class Tarifable(ABC):
         """
         # TODO E02: implementar `Tarifable.cotizar`
         if dias < 1:
-            return ValueError("dias es menor que 1")
-        return self._calcular(dias)
+            raise ValueError("dias es menor que 1")
+        return self.redondear(self._calcular(dias))
 
     def cotizar_con_iva(self, dias: int) -> float:
         """Cotización con IVA, redondeada a dos decimales.

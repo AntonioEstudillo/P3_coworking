@@ -191,17 +191,18 @@ class Reservacion:
         self._candado = threading.Lock()
 
         if clave is None:
-            self._clave = Clave.siguiente(self.PREFIJO)
+            self.__clave = Clave.siguiente(self.PREFIJO)
         else:
             if (
-                not isinstance(clave, str)
-                or not Clave.es_valida(clave)
-                or not clave.startwith(f"{self.PREFIJO}")
+                    not Clave.es_valida(clave)
+                    or not clave.startswith(f"{self.PREFIJO}-")
             ):
-                raise ValueError("Clave incorrecto")
+                raise ValueError(
+                    f"Clave de reservación inválida: {clave}"
+                )
 
-            Clave.registrar(clave)
             self.__clave = clave
+            Clave.registrar(clave)
 
 
     @property
@@ -470,14 +471,53 @@ class Reservacion:
         return round(self.subtotal() - self.descuento(),2)
 
     def __getstate__(self) -> dict[str, object]:
+        """
+        Obtiene el estado serializable de la reservación.
+
+        Crea una copia del diccionario de atributos
+        de la instancia y elimina de esa copia el
+        candado utilizado para la sincronización,
+        ya que no puede serializarse con pickle.
+
+        Conserva los demás atributos necesarios
+        para reconstruir posteriormente la reservación.
+
+        Returns:
+            dict[str, object]: Diccionario con los
+                atributos serializables de la
+                reservación, excluyendo _candado.
+        """
         """Excluye el candado (no serializable), equivalente a ``transient``."""
         # TODO E14: implementar `Reservacion.__getstate__`
-        raise NotImplementedError
+        estado = self.__dict__.copy()
+
+        estado.pop('_candado', None)
+        return estado
 
     def __setstate__(self, estado: dict[str, object]) -> None:
+        """
+        Restaura el estado de una reservación deserializada.
+
+        Recupera los atributos almacenados en el
+        diccionario proporcionado por pickle.
+
+        Posteriormente, crea un nuevo candado de
+        sincronización, ya que el candado original
+        fue excluido durante la serialización.
+
+        Args:
+            estado (dict[str, object]): Diccionario
+                que contiene los atributos serializados
+                de la reservación.
+
+        Returns:
+            None: No devuelve ningún valor.
+        """
         """Restaura atributos y crea un candado nuevo."""
         # TODO E14: implementar `Reservacion.__setstate__`
-        raise NotImplementedError
+        self.__dict__.update(estado)
+
+        self._candado = threading.Lock()
 
     def __str__(self) -> str:
         """

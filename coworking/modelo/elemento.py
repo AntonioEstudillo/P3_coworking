@@ -226,7 +226,7 @@ class Espacio(Tarifable):
             case "CAB":
                 return Cabina(nombre, precio_base, valor, clave)
             case _:
-                return ValueError(f"Tipo de espacio desconocido: {prefijo}")
+                raise ValueError(f"Tipo de espacio desconocido: {prefijo}")
 
     def __str__(self) -> str:
         return f"{self.clave} {self.nombre} (${self.precio_base:.2f}/día)"
@@ -385,7 +385,7 @@ class Escritorio(Equipado, Espacio):
 
         # TODO E05: implementar `Escritorio.__init__`
 
-        super.__init__(nombre, precio_base,clave)
+        super().__init__(nombre, precio_base,clave)
 
         self.monitores = monitores
 
@@ -517,7 +517,7 @@ class SalaJuntas(Privado, Espacio):
                 capacidad de personas son inválidos.
         """
         # TODO E05: implementar `SalaJuntas.__init__`
-        super.__init__(nombre, precio_base, clave)
+        super().__init__(nombre, precio_base, clave)
         self.capacidad = capacidad
 
     @property
@@ -721,7 +721,7 @@ class Cabina(Equipado, Privado, Espacio):
 
         # TODO E05: implementar `Cabina.factor`
 
-        return self.aislamiento_db / self.ESCALA
+        return 1.0 + self.aislamiento_db / self.ESCALA
 
 
     def valor_atributo(self) -> int:

@@ -65,17 +65,19 @@ class DirectorioEspacios:
 
         for espacio in espacios:
             if not isinstance(espacio, Espacio):
-                raise ValueError("El elemento debe de ser un espacio")
+                raise TypeError("El elemento debe de ser un espacio")
 
-            clave = espacio.clave
+            if (
+                espacio.clave in self.__espacios
+                or espacio.clave in nuevos
+            ):
+                raise ValueError(f"Calve duplicada: {espacio.clave}")
 
-            if clave in self.__espacios or clave in nuevos:
-                raise ValueError(f"El clave ya existe {clave}")
-            nuevos[clave] = espacio
+            nuevos[espacio.clave] = espacio
 
-        self.__espacios.update(espacios)
+        self.__espacios.update(nuevos)
 
-        return len(espacios)
+        return len(nuevos)
 
 
 
@@ -173,56 +175,53 @@ class DirectorioEspacios:
         """
         Busca espacios que cumplan los criterios indicados.
 
-        Permite filtrar por tipo de espacio, texto contenido
-        en el nombre y precio base máximo. Cuando se reciben
+        Permite filtrar por tipo, texto contenido en
+        el nombre y precio máximo. Cuando se proporcionan
         varios criterios, todos deben cumplirse.
 
         Args:
-            **criterios (object): Criterios opcionales:
-                tipo (str): Prefijo del tipo de espacio.
-                texto (str): Texto que debe aparecer en
-                    el nombre, sin distinguir mayúsculas.
-                precio_max (int | float): Precio base
-                    máximo permitido.
+            **criterios (object): Criterios opcionales
+                de búsqueda: tipo, texto y precio_max.
 
         Returns:
             list[Espacio]: Espacios que cumplen todos
-                los criterios, en orden de inserción.
+                los criterios solicitados.
 
         Raises:
             ValueError: Si se proporciona un criterio
-                desconocido o un valor de tipo incorrecto.
-        """
-        """Filtra por ``tipo=``, ``texto=`` (en el nombre) y ``precio_max=``.
-
-        Raises:
-            ValueError: criterio desconocido.
+                de búsqueda desconocido.
         """
         # TODO E09: implementar `DirectorioEspacios.buscar`
-        tipo: str | None = None
-        texto: str | None = None
-        precio_max: float | None = None
 
-        for nombre, valor in criterios.items():
-            match nombre:
-                case "tipo":
-                    if not isinstance(valor, str):
-                        raise ValueError("Tipo debe de ser una cadema")
-                    tipo = valor.upper()
+        permitidos = {"tipo", "texto", "precio_max"}
 
-                case "texto":
-                    if not isinstance(valor, str):
-                        raise ValueError("Texto debe de ser una cadena")
-                    texto = valor.casefold()
+        if not set(criterios).issubset(permitidos):
+            raise ValueError("Criterio de búsqueda desconocido")
 
-                case "precio_max":
-                    if isinstance(valor, bool) or not isinstance(valor, (int, float)):
-                        raise ValueError("Precio max debe ser un numero")
-                case _:
-                    raise ValueError(f"Criterio desconocido: {nombre}")
-            return [espacio for espacio in self.__espacios.values()
-                    if (tipo is None or espacio.tipo == tipo) and (texto is None or texto in espacio.nombre.casefold())
-                    and (precio_max is None or espacio.precio_base <= precio_max)]
+        resultado = list(self.__espacios.values())
+
+        if "tipo" in criterios:
+            resultado = [
+                espacio for espacio in resultado
+                if espacio.tipo == criterios["tipo"]
+            ]
+
+        if "texto" in criterios:
+            texto = str(criterios["texto"]).casefold()
+
+            resultado = [
+                espacio for espacio in resultado
+                if texto in espacio.nombre.casefold()
+            ]
+
+        if "precio_max" in criterios:
+            resultado = [
+                espacio for espacio in resultado
+                if espacio.precio_base <= criterios["precio_max"]
+            ]
+        return resultado
+
+
 
 
     def ordenados(self, por: str = "nombre", descendente: bool = False) -> list[Espacio]:
