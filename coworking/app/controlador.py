@@ -11,6 +11,10 @@ from ..modelo.actor import Nivel, Socio
 from ..modelo.elemento import Espacio
 from ..servicio.servicio import ServicioCoworking
 
+#Ui
+from collections.abc import Iterator
+from contextlib import contextmanager
+
 Fila = dict[str, str]
 
 TIPOS: dict[str, str] = {
@@ -95,6 +99,16 @@ class Controlador:
         return [f"{e}: {d}" for e, d in self.eventos.pendientes()]
 
 
+    def iniciar_monitor(self, periodo: float= 5.0):
+        """
+        Inicia el monitor periódico del sistema.
+
+        Args:
+            periodo (float): Segundos entre revisiones.
+        """
+        self._s.iniciar_monitor(periodo)
+
+
 def poblar_demo(servicio: ServicioCoworking) -> None:
     """Datos mínimos exigidos: 6 espacios, 3 socios y 4 reservaciones (una por estado)."""
     if servicio.catalogo.todos():
@@ -133,3 +147,20 @@ def poblar_demo(servicio: ServicioCoworking) -> None:
 def reloj_demo() -> date:
     """Reloj de ejemplo desplazado; útil para observar el monitor en la UI."""
     return date.today() + timedelta(days=ServicioCoworking.PLAZO + 1)
+
+
+@contextmanager
+def sesion_ui (ruta_db: str = "datos.db") -> Iterator[Controlador]:
+    """
+    Abre una sesión del servicio para la interfaz.
+
+    Args:
+        ruta_bd (str): Ruta de la base de datos.
+
+    Yields:
+        Controlador: Controlador asociado al servicio.
+    """
+    with ServicioCoworking(ruta_db) as servicio:
+        yield Controlador(servicio)
+
+

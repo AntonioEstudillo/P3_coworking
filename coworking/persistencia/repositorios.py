@@ -309,7 +309,7 @@ class RepositorioSocio(Repositorio[Socio]):
         """
         # TODO E13: implementar `RepositorioSocio.todos`
         filas = self._con.execute(
-            "SELECT clave FROM socios ORDER BY clave",
+            "SELECT clave, nombre, correo, nivel FROM socios ORDER BY clave",
         ).fetchall()
 
         return [self._mapear(fila) for fila in filas]
