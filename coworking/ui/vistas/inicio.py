@@ -8,7 +8,7 @@ from tkinter import messagebox, ttk
 
 from ...app.controlador import Controlador
 
-class VistaIncio(ttk.Frame):
+class VistaInicio(ttk.Frame):
     """Presenta los contadores generales y permite revisar reservaciones."""
     def __init__(
         self,
@@ -31,6 +31,30 @@ class VistaIncio(ttk.Frame):
         ttk.Button(
             self, text="Revisar reservaciones ahora", command=self.revisar
         ).pack(anchor="w", pady=24)
+
+    def actualizar(
+            self,
+            espacios: int,
+            socios: int,
+            reservaciones: int
+    ) -> None:
+        """
+        Actualiza los contadores del resumen general.
+
+        Args:
+            espacios (int): Número de espacios registrados.
+            socios (int): Número de socios registrados.
+            reservaciones (int): Número de reservaciones
+                almacenadas en el sistema.
+
+        Returns:
+            None: No devuelve ningún valor.
+        """
+        self.resumen.set(
+            f"{espacios} espacios   ·   "
+            f"{socios} socios   ·   "
+            f"{reservaciones} reservaciones"
+        )
 
     def revisar(self) -> None:
         """Pide al controlador una revisión; muestra resultados o errores."""

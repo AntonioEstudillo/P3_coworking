@@ -16,7 +16,7 @@ class VistaEspacios(ttk.Frame):
 
     def __init__(
             self,
-            parent: ttk.Notebook,
+            padre: ttk.Notebook,
             controlador: Controlador,
             al_actualizar: Callable[[Controlador], None],
     ) -> None:
@@ -146,6 +146,6 @@ class VistaEspacios(ttk.Frame):
             parent=self.winfo_toplevel(),
         )
 
-    def al_actualizar(self, filas: Sequence[Mapping[str, str]]) -> None:
+    def actualizar(self, filas: Sequence[Mapping[str, str]]) -> None:
         """Actualiza la tabla con las filas preparadas por el controlador."""
         self.tabla.actualizar(filas)

@@ -11,7 +11,6 @@ from pathlib import Path
 from types import TracebackType
 from typing import ClassVar
 
-from pygments.lexers import factor
 
 from ..concurrencia.tarea import TareaPeriodica
 from ..eventos.oyentes import Oyente

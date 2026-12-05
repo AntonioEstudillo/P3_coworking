@@ -108,6 +108,133 @@ class Controlador:
         """
         self._s.iniciar_monitor(periodo)
 
+    def detalle_reservacion(self, clave: str) -> dict[str, object]:
+        """
+        Prepara los datos de una reservación para la interfaz.
+
+        Args:
+            clave (str): Identificador de la reservación.
+
+        Returns:
+            dict[str, object]: Datos generales, líneas,
+                subtotal, descuento y total.
+
+        Raises:
+            ValueError: Si la reservación no existe.
+        """
+        reservacion = next(
+            (r for r in self._s.reservaciones() if r.clave == clave),
+            None
+        )
+
+        if reservacion is None:
+            raise ValueError(
+                f"No existe la reservación: {clave}"
+            )
+
+        lineas = [
+            {
+                "clave": linea.espacio.clave,
+                "nombre": linea.espacio.nombre,
+                "tipo": linea.espacio.tipo,
+                "dias": str(linea.dias),
+                "importe": f"{linea.importe():.2f}"
+            }
+            for linea in reservacion.lineas
+        ]
+
+        return {
+            "clave": reservacion.clave,
+            "socio": reservacion.socio.nombre,
+            "fecha": reservacion.fecha.isoformat(),
+            "estado": reservacion.estado,
+            "lineas": lineas,
+            "subtotal": f"{reservacion.subtotal():.2f}",
+            "descuento": f"{reservacion.descuento():.2f}",
+            "total": f"{reservacion.total():.2f}"
+        }
+
+
+    def detalle_reservacion(self, clave: str) -> dict[str, object]:
+        """
+        Prepara los datos de una reservación para la interfaz.
+
+        Args:
+            clave (str): Identificador de la reservación.
+
+        Returns:
+            dict[str, object]: Datos generales, líneas,
+                subtotal, descuento y total.
+
+        Raises:
+            ValueError: Si la reservación no existe.
+        """
+        reservacion = next(
+            (r for r in self._s.reservaciones() if r.clave == clave),
+            None
+        )
+
+        if reservacion is None:
+            raise ValueError(
+                f"No existe la reservación: {clave}"
+            )
+
+        lineas = [
+            {
+                "clave": linea.espacio.clave,
+                "nombre": linea.espacio.nombre,
+                "tipo": linea.espacio.tipo,
+                "dias": str(linea.dias),
+                "importe": f"{linea.importe():.2f}"
+            }
+            for linea in reservacion.lineas
+        ]
+
+        return {
+            "clave": reservacion.clave,
+            "socio": reservacion.socio.nombre,
+            "fecha": reservacion.fecha.isoformat(),
+            "estado": reservacion.estado,
+            "lineas": lineas,
+            "subtotal": f"{reservacion.subtotal():.2f}",
+            "descuento": f"{reservacion.descuento():.2f}",
+            "total": f"{reservacion.total():.2f}"
+        }
+
+
+
+    def reportes_datos(self) -> dict[str, object]:
+        """
+        Recupera los reportes estructurados del coworking.
+
+        Solicita al servicio las estadísticas y prepara
+        los indicadores que utilizará la interfaz gráfica.
+
+        Returns:
+            dict[str, object]: Diccionario con los conteos
+                por estado, ingresos por tipo, espacios más
+                utilizados, ticket promedio e indicadores
+                generales.
+        """
+        conteo = self._s.conteo_por_estado()
+        ingresos = self._s.ingresos_por_tipo()
+        top = self._s.top_espacios()
+        promedio = self._s.ticket_promedio()
+
+        return {
+            "conteo_por_estado": conteo,
+            "ingresos_por_tipo": ingresos,
+            "top_espacios": top,
+            "ticket_promedio": promedio,
+            "total_reservaciones": sum(conteo.values()),
+            "reservaciones_cerradas": conteo["CERRADA"],
+            "ingresos_totales": round(
+                sum(ingresos.values()), 2
+            )
+        }
+
+
+
 
 def poblar_demo(servicio: ServicioCoworking) -> None:
     """Datos mínimos exigidos: 6 espacios, 3 socios y 4 reservaciones (una por estado)."""
