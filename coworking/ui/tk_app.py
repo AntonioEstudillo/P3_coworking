@@ -13,6 +13,7 @@ import tkinter as tk
 from tkinter import messagebox, ttk
 
 from ..app.controlador import Controlador, sesion_ui
+from .tema import FONDO, aplicar_tema
 from .vistas.espacios import VistaEspacios
 from .vistas.eventos import VistaEventos
 from .vistas.inicio import VistaInicio
@@ -31,7 +32,7 @@ class VentanaCoworking:
         root.title("Coworking | Panel de administración")
         root.geometry("1100x720")
         root.minsize(850, 580)
-        root.configure(bg="#f3f6fa")
+        root.configure(bg=FONDO)
         self._configurar_estilos()
         self._crear_pestanas()
         root.protocol("WM_DELETE_WINDOW", self.cerrar)
@@ -40,37 +41,33 @@ class VentanaCoworking:
         self.vista_eventos.iniciar_escucha()
 
     def _configurar_estilos(self) -> None:
-        """Aplica estilos ttk compartidos por todas las vistas."""
-        estilos = ttk.Style(self.root)
-        estilos.theme_use("clam")
-        estilos.configure("TFrame", background="#f3f6fa")
-        estilos.configure("TLabel", background="#f3f6fa", foreground="#1f2937")
-        estilos.configure("Titulo.TLabel", font=("Segoe UI", 20, "bold"))
-        estilos.configure("Treeview", rowheight=28, font=("Segoe UI", 10))
-        estilos.configure("Treeview.Heading", font=("Segoe UI", 10, "bold"))
-        estilos.configure("TNotebook.Tab", padding=(15, 9))
-        estilos.configure(
-            "Primario.TButton", padding=(14, 7),
-            background="#156fcb", foreground="#ffffff",
-        )
-        estilos.map(
-            "Primario.TButton",
-            background=[("active", "#0e57a3"), ("pressed", "#0e57a3")],
-        )
+        """Delega toda la personalización de ttk al módulo de tema."""
+        aplicar_tema(self.root)
 
     def _crear_pestanas(self) -> None:
         """Construye Notebook e incorpora cada Frame especializado."""
         contenedor = ttk.Frame(self.root, padding=22)
         contenedor.pack(fill="both", expand=True)
 
-        cabecera = ttk.Frame(contenedor)
-        cabecera.pack(fill="x", pady=(0, 16))
+        cabecera = ttk.Frame(contenedor, style="Cabecera.TFrame", padding=(20, 15))
+        cabecera.pack(fill="x")
+        titulos = ttk.Frame(cabecera, style="Cabecera.TFrame")
+        titulos.pack(side="left")
         ttk.Label(
-            cabecera, text="Panel de coworking", style="Titulo.TLabel"
-        ).pack(side="left")
+            titulos, text="Panel de coworking", style="Cabecera.TLabel"
+        ).pack(anchor="w")
+        ttk.Label(
+            titulos, text="ESPACIOS  ·  SOCIOS  ·  RESERVACIONES",
+            style="SubtituloCabecera.TLabel",
+        ).pack(anchor="w", pady=(2, 0))
         ttk.Button(
-            cabecera, text="Actualizar datos", command=self.actualizar
+            cabecera, text="Actualizar datos", command=self.actualizar,
+            style="Cabecera.TButton"
         ).pack(side="right")
+
+        ttk.Frame(contenedor, height=4, style="Franja.TFrame").pack(
+            fill="x", pady=(0, 14)
+        )
 
         self.pestanas = ttk.Notebook(contenedor)
         self.pestanas.pack(fill="both", expand=True)

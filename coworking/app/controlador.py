@@ -10,6 +10,7 @@ from ..eventos.oyentes import OyenteCola
 from ..modelo.actor import Nivel, Socio
 from ..modelo.elemento import Espacio
 from ..servicio.servicio import ServicioCoworking
+from ..modelo.transaccion import Reservacion
 
 #Ui
 from collections.abc import Iterator
@@ -233,7 +234,59 @@ class Controlador:
             )
         }
 
+    def opciones_reservacion(self, clave: str) -> dict[str, object]:
+        """
+        Consulta las acciones permitidas de una reservación.
 
+        Recupera la reservación y utiliza su máquina de
+        estados para determinar qué acciones puede
+        presentar la interfaz gráfica.
+
+        Args:
+            clave (str): Identificador de la reservación.
+
+        Returns:
+            dict[str, object]: Estado actual, permiso para
+                agregar líneas y transiciones disponibles.
+
+        Raises:
+            ValueError: Si la reservación no existe.
+        """
+        reservacion = next(
+            (
+                r for r in self._s.reservaciones()
+                if r.clave == clave
+            ),
+            None
+        )
+
+        if reservacion is None:
+            raise ValueError(
+                f"No existe la reservación: {clave}"
+            )
+
+        candidatos = Reservacion.TRANSICIONES.get(
+            reservacion.estado,
+            ()
+        )
+
+        permitidos = tuple(
+            estado
+            for estado in ESTADOS
+            if estado in candidatos
+            and (
+                    estado != Reservacion.EN_CURSO
+                    or bool(reservacion.lineas)
+            )
+        )
+
+        return {
+            "estado": reservacion.estado,
+            "puede_agregar": (
+                    reservacion.estado == Reservacion.ABIERTA
+            ),
+            "transiciones": permitidos
+        }
 
 
 def poblar_demo(servicio: ServicioCoworking) -> None:

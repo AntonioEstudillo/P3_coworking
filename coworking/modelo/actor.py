@@ -355,13 +355,21 @@ class Socio:
         if not isinstance(valor, str):
             raise ValueError("Texto no es una cadena")
 
-        if valor.count('@') != 1:
+        if valor.count("@") != 1:
             raise ValueError("El correo debe de contener extactamente un  @")
 
-        usuario, dominio = valor.split('@')
+        usuario, dominio = valor.split("@")
 
         if not usuario.strip() or not dominio.strip():
-            ValueError("El correo debe de tener texto antes y después de @")
+            raise ValueError("El correo debe de tener texto antes y después de @")
+
+        partes = dominio.split(".")
+
+        if len(partes) < 2 or any(not parte.strip() for parte in partes):
+            raise ValueError(
+                "El dominio debe contener un punto válido. "
+                "Ejemplo: usuario@gmail.com"
+            )
 
         self._correo = valor
 

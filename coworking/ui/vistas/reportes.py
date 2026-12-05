@@ -11,14 +11,19 @@ from collections.abc import Mapping, Sequence
 from tkinter import ttk
 from typing import cast
 
+from ..tema import (
+    FONDO, BLANCO, CARBON, MORADO, TURQUESA, BORDE,
+    TEXTO_SECUNDARIO, TURQUESA_OSCURO,
+)
+
 
 class VistaReportes(ttk.Frame):
     """Muestra indicadores, ingresos y ranking sin acceder al modelo ni a SQLite."""
 
-    _FONDO = "#f3f6fa"
-    _PANEL = "#ffffff"
-    _TEXTO = "#1f2937"
-    _SECUNDARIO = "#64748b"
+    _FONDO = FONDO
+    _PANEL = BLANCO
+    _TEXTO = CARBON
+    _SECUNDARIO = TEXTO_SECUNDARIO
     _ESTADOS = (
         ("ABIERTA", "Abiertas"),
         ("EN_CURSO", "En curso"),
@@ -50,15 +55,15 @@ class VistaReportes(ttk.Frame):
         """
         estilos = ttk.Style(self)
         for nombre, color in (
-            ("Estados", "#2876d1"),
-            ("Ingresos", "#16866c"),
-            ("Uso", "#7d60c9"),
+            ("Estados", TURQUESA),
+            ("Ingresos", TURQUESA_OSCURO),
+            ("Uso", MORADO),
         ):
             estilos.configure(
                 f"{nombre}.Horizontal.TProgressbar",
-                troughcolor="#e9eef5",
+                troughcolor="#E5EFEF",
                 background=color,
-                bordercolor="#e9eef5",
+                bordercolor="#E5EFEF",
                 lightcolor=color,
                 darkcolor=color,
                 thickness=12,
@@ -163,10 +168,15 @@ class VistaReportes(ttk.Frame):
             nota (str): Explicación breve del indicador.
         """
         tarjeta = tk.Frame(
-            padre, bg=self._PANEL, highlightbackground="#dfe6ef",
+            padre, bg=self._PANEL, highlightbackground=BORDE,
             highlightthickness=1, padx=14, pady=10,
         )
         tarjeta.grid(row=0, column=columna, sticky="nsew", padx=(0, 8 if columna < 3 else 0))
+
+        tk.Frame(
+            tarjeta, bg=MORADO if clave == "promedio" else TURQUESA,
+            height=3,
+        ).pack(fill="x", pady=(0, 9))
 
         tk.Label(
             tarjeta, text=titulo, bg=self._PANEL, fg=self._SECUNDARIO,
@@ -206,7 +216,7 @@ class VistaReportes(ttk.Frame):
             tk.Frame: Contenedor que recibirá los renglones del gráfico.
         """
         panel = tk.Frame(
-            padre, bg=self._PANEL, highlightbackground="#dfe6ef",
+            padre, bg=self._PANEL, highlightbackground=BORDE,
             highlightthickness=1, padx=16, pady=12,
         )
         panel.grid(

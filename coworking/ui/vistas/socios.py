@@ -78,7 +78,7 @@ class VistaSocios(ttk.Frame):
     def guardar_socio(self) -> None:
         """Lee los campos y delega el alta en Controlador.alta_socio."""
         nombre = self.entrada_nombre_socio.get().strip()
-        correo = self.entrada_nombre_socio.get().strip()
+        correo = self.correo_socio.get().strip()
         nivel = self.nivel_socio.get()
 
         if not nombre or not correo:
@@ -92,7 +92,7 @@ class VistaSocios(ttk.Frame):
         try:
             clave = self.controlador.alta_socio(nombre, correo, nivel)
         except Exception as e:
-            messagebox.showerror(messagebox.showerror("No se pudo registrar", str(e), parent=self.winfo_toplevel()))
+            messagebox.showerror("No se pudo registrar", str(e), parent=self.winfo_toplevel())
             return
 
         self.al_actualizar()
@@ -103,7 +103,7 @@ class VistaSocios(ttk.Frame):
         messagebox.showinfo(
             "Socio registrado",
             f"Se registro correctamente el socio con clave: {clave}",
-            parent=self.winfo.toplevel()
+            parent=self.winfo_toplevel()
         )
 
     def actualizar(self, filas: Sequence[Mapping[str, str]]) -> None:

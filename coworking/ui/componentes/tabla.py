@@ -5,6 +5,8 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from tkinter import ttk
 
+from ..tema import BLANCO, FONDO
+
 
 class TablaRegistros(ttk.Frame):
     """Muestra registros tabulares y permite seleccionar una fila por clave.
@@ -24,6 +26,10 @@ class TablaRegistros(ttk.Frame):
         self.tabla = ttk.Treeview(
             self, columns=columnas, show="headings", selectmode="browse"
         )
+        # Dos tonos suaves para distinguir visualmente las filas.
+        self.tabla.tag_configure("par", background=BLANCO)
+        self.tabla.tag_configure("impar", background=FONDO)
+
         for columna in columnas:
             self.tabla.heading(
                 columna, text=columna.replace("_", " ").capitalize()
@@ -40,9 +46,12 @@ class TablaRegistros(ttk.Frame):
         existentes = self.tabla.get_children()
         if existentes:
             self.tabla.delete(*existentes)
-        for fila in filas:
+        for indice, fila in enumerate(filas):
+            etiqueta = "par" if indice % 2 == 0 else "impar"
             self.tabla.insert(
-                "", "end", values=[fila[columna] for columna in self.columnas]
+                "", "end",
+                values=[fila[columna] for columna in self.columnas],
+                tags=(etiqueta,),
             )
 
     def seleccionar_clave(self, clave: str) -> bool:
